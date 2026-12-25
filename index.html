@@ -12,15 +12,17 @@
 <link rel="apple-touch-icon" href="./icon.svg">
 <title>SPECTER</title>
 <style>
-:root{color-scheme:dark;--bg:#090d16;--panel:#111827;--line:#253044;--muted:#91a0b8;--text:#f3f6fc;--accent:#9aa9ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b2744 0,transparent 55%),var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
-main{max-width:620px;margin:auto;padding:42px 0 28px}.brand{letter-spacing:.34em;font-size:13px;color:#aebcff;text-align:center}.mark{width:54px;height:54px;border:1px solid #52618c;border-radius:17px;display:grid;place-items:center;margin:0 auto 18px;background:#111a2d}.mark svg{width:29px}.sub{text-align:center;color:var(--muted);font-size:14px;margin:9px 0 30px}
-.search{display:flex;gap:8px;background:#121a2a;border:1px solid #33415b;border-radius:17px;padding:7px;box-shadow:0 12px 38px #0005}.search input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;font-size:16px;padding:11px}.search button,.primary{border:0;border-radius:12px;background:#dce2ff;color:#101629;font-weight:700;padding:0 17px;font-size:14px}
-.section{display:flex;justify-content:space-between;align-items:center;margin:28px 2px 12px}.section h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#aab6ce;margin:0}.hint{font-size:12px;color:var(--muted)}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{border:1px solid var(--line);background:linear-gradient(145deg,#141e31,#0f1624);border-radius:15px;padding:16px 8px;text-align:center;color:var(--text);text-decoration:none;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}.tile span:first-child{font-size:20px}.tile small{color:#c0cbe0;font-size:12px}
-.panel{border:1px solid var(--line);background:#101827;border-radius:16px;padding:15px;margin-top:20px}.panel p{margin:0;color:#aab6ca;font-size:13px;line-height:1.55}.panel strong{display:block;color:#edf1fb;font-size:14px;margin-bottom:6px}
-.actions{display:flex;gap:9px;margin-top:13px}.actions button{flex:1;padding:12px 8px;border-radius:12px;border:1px solid #34415a;background:#172238;color:#e7edff;font-weight:600}
-footer{text-align:center;color:#65738d;font-size:11px;margin-top:28px;line-height:1.6}
+:root{color-scheme:dark;--bg:#090d16;--panel:#111827;--line:#253044;--muted:#c0c9da;--text:#f3f6fc;--accent:#9aa9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b2744 0,transparent 55%),var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);position:relative;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background-image:var(--wallpaper,none);background-size:cover;background-position:center;background-repeat:no-repeat}
+body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#080d18a8,#080d18c9)}
+main{max-width:620px;margin:auto;padding:42px 0 28px}.brand{letter-spacing:.34em;font-size:13px;color:#d0d8ff;text-align:center}.mark{width:54px;height:54px;border:1px solid #8493c0;border-radius:17px;display:grid;place-items:center;margin:0 auto 18px;background:#111a2ddd}.mark svg{width:29px}.sub{text-align:center;color:#d0d8e8;font-size:14px;margin:9px 0 30px}
+.search{display:flex;gap:8px;background:#121a2aeF;border:1px solid #64718e;border-radius:17px;padding:7px;box-shadow:0 12px 38px #0005}.search input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;font-size:16px;padding:11px}.search button,.primary{border:0;border-radius:12px;background:#dce2ff;color:#101629;font-weight:700;padding:0 17px;font-size:14px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:28px 2px 12px}.section h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#d1daee;margin:0}.hint{font-size:12px;color:#d0d8e8}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{border:1px solid #64718a;background:#111c2ddd;border-radius:15px;padding:16px 8px;text-align:center;color:var(--text);text-decoration:none;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}.tile span:first-child{font-size:20px}.tile small{color:#e0e6f5;font-size:12px}
+.panel{border:1px solid #64718a;background:#101827eF;border-radius:16px;padding:15px;margin-top:20px}.panel p{margin:0;color:#c5cee0;font-size:13px;line-height:1.55}.panel strong{display:block;color:#fff;font-size:14px;margin-bottom:6px}
+.actions{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}.actions button{flex:1;padding:12px 8px;border-radius:12px;border:1px solid #586783;background:#172238;color:#f1f4ff;font-weight:600;min-width:125px}
+footer{text-align:center;color:#c1cbe0;font-size:11px;margin-top:28px;line-height:1.6}
 @media(min-width:560px){main{padding-top:60px}.tiles{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -33,26 +35,39 @@ footer{text-align:center;color:#65738d;font-size:11px;margin-top:28px;line-heigh
     <input id="query" autocomplete="off" autocapitalize="none" placeholder="Search or enter a website" aria-label="Search or enter a website">
     <button type="submit">Go</button>
   </form>
-  <div class="section"><h2>Quick access</h2><span class="hint">Open in your browser</span></div>
+  <div class="section"><h2>Quick access</h2><span class="hint">Open in this page</span></div>
   <div class="tiles">
-    <a class="tile" href="https://duckduckgo.com/" target="_blank" rel="noopener"><span>⌕</span><small>DuckDuckGo</small></a>
-    <a class="tile" href="https://www.google.com/" target="_blank" rel="noopener"><span>G</span><small>Google</small></a>
-    <a class="tile" href="https://www.youtube.com/" target="_blank" rel="noopener"><span>▶</span><small>YouTube</small></a>
-    <a class="tile" href="https://www.wikipedia.org/" target="_blank" rel="noopener"><span>W</span><small>Wikipedia</small></a>
+    <a class="tile" href="https://duckduckgo.com/"><span>⌕</span><small>DuckDuckGo</small></a>
+    <a class="tile" href="https://www.google.com/"><span>G</span><small>Google</small></a>
+    <a class="tile" href="https://www.youtube.com/"><span>▶</span><small>YouTube</small></a>
+    <a class="tile" href="https://www.wikipedia.org/"><span>W</span><small>Wikipedia</small></a>
   </div>
   <section class="panel">
-    <strong>Private by design, with clear limits.</strong>
-    <p>This iPhone edition is a lightweight launch page. Searches and websites open in Safari or your default browser. It does not intercept their traffic, hide your IP address, or provide system-wide tracking protection.</p>
+    <strong>Make SPECTER yours</strong>
+    <p>Choose a photo from your iPhone and use it as your background. It stays saved on this device until you remove it.</p>
     <div class="actions">
-      <button id="installHelp" type="button">Add to Home Screen</button>
-      <button id="clear" type="button">Clear this page</button>
+      <button id="chooseWallpaper" type="button">Change background</button>
+      <button id="removeWallpaper" type="button">Reset background</button>
     </div>
+    <input id="wallpaperFile" type="file" accept="image/*" hidden>
   </section>
-  <footer>SPECTER iPhone · Lightweight web companion<br>Favorites and browsing data are not collected by this page.</footer>
+  <section class="panel">
+    <strong>Private by design, with clear limits.</strong>
+    <p>This iPhone edition is a lightweight launch page. Searches and websites open in this page. It does not intercept their traffic, hide your IP address, or provide system-wide tracking protection.</p>
+    <div class="actions"><button id="installHelp" type="button">Add to Home Screen</button><button id="clear" type="button">Clear search</button></div>
+  </section>
+  <footer>SPECTER iPhone · Lightweight web companion<br>Your chosen background is stored locally on this device.</footer>
 </main>
 <script>
 const form=document.getElementById('searchForm'),input=document.getElementById('query');
-form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;let url;if(/^(https?:\/\/)/i.test(q))url=q;else if(/^[\w-]+(\.[\w-]+)+([/:?#].*)?$/i.test(q))url='https://'+q;else url='https://duckduckgo.com/?q='+encodeURIComponent(q);window.open(url,'_blank','noopener');});
+form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;let url;if(/^(https?:\/\/)/i.test(q))url=q;else if(/^[\w-]+(\.[\w-]+)+([/:?#].*)?$/i.test(q))url='https://'+q;else url='https://duckduckgo.com/?q='+encodeURIComponent(q);window.location.assign(url);});
+const dbOpen=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('specter-settings',1);req.onupgradeneeded=()=>req.result.createObjectStore('wallpaper');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+async function saveWallpaper(blob){const db=await dbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction('wallpaper','readwrite');tx.objectStore('wallpaper').put(blob,'background');tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
+async function loadWallpaper(){try{const db=await dbOpen();const blob=await new Promise((resolve,reject)=>{const req=db.transaction('wallpaper').objectStore('wallpaper').get('background');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();if(blob){window._specterWallpaperUrl=URL.createObjectURL(blob);document.body.style.setProperty('--wallpaper','url("'+window._specterWallpaperUrl+'")');}}catch(e){}}
+document.getElementById('chooseWallpaper').addEventListener('click',()=>document.getElementById('wallpaperFile').click());
+document.getElementById('wallpaperFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image.');return;}try{await saveWallpaper(file);if(window._specterWallpaperUrl)URL.revokeObjectURL(window._specterWallpaperUrl);window._specterWallpaperUrl=URL.createObjectURL(file);document.body.style.setProperty('--wallpaper','url("'+window._specterWallpaperUrl+'")');}catch(err){alert('Could not save this image. Please try a smaller photo.');}e.target.value='';});
+document.getElementById('removeWallpaper').addEventListener('click',async()=>{try{const db=await dbOpen();await new Promise((resolve,reject)=>{const tx=db.transaction('wallpaper','readwrite');tx.objectStore('wallpaper').delete('background');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();if(window._specterWallpaperUrl)URL.revokeObjectURL(window._specterWallpaperUrl);window._specterWallpaperUrl=null;document.body.style.removeProperty('--wallpaper');}catch(e){alert('Could not reset the background.');}});
+loadWallpaper();
 document.getElementById('installHelp').addEventListener('click',()=>alert('In Safari: tap Share, then choose “Add to Home Screen”.'));
 document.getElementById('clear').addEventListener('click',()=>{input.value='';input.blur();});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
