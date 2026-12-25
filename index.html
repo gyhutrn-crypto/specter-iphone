@@ -70,7 +70,7 @@ footer{text-align:center;color:#c1cbe0;font-size:11px;margin-top:28px;line-heigh
 </main>
 <script>
 const form=document.getElementById('searchForm'),input=document.getElementById('query');
-form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;let url;if(/^(https?:\\/\\/)/i.test(q))url=q;else if(/^[\\w-]+(\\.[\\w-]+)+([/:?#].*)?$/i.test(q))url='https://'+q;else url='https://duckduckgo.com/?q='+encodeURIComponent(q);window.location.assign(url);});
+form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;let url;if(/^(https?:\/\/)/i.test(q))url=q;else if(/^[\w-]+(\.[\w-]+)+([/:?#].*)?$/i.test(q))url='https://'+q;else url='https://duckduckgo.com/?q='+encodeURIComponent(q);window.location.assign(url);});
 const DB_NAME='specter-settings',STORE='wallpaper';
 const dbOpen=()=>new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE);};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
 async function dbGet(key){const db=await dbOpen();const value=await new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();return value;}
