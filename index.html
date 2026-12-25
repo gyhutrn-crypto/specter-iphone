@@ -14,7 +14,7 @@
 <style>
 :root{color-scheme:dark;--bg:#090d16;--panel:#111827;--line:#253044;--muted:#c0c9da;--text:#f3f6fc;--accent:#9aa9ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b2744 0,transparent 55%),var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);position:relative;isolation:isolate}
-body:before{content:"";position:fixed;inset:0;z-index:-2;background-image:var(--wallpaper,none);background-size:cover;background-position:center;background-repeat:no-repeat}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background-image:var(--wallpaper,none);background-size:cover;background-position:center;background-repeat:no-repeat}#wallpaperVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;display:none}.settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;color:#e7ecfa;font-size:13px}.settings-row select{background:#172238;color:#fff;border:1px solid #586783;border-radius:10px;padding:9px;max-width:58%}.album-list{display:grid;gap:8px;margin-top:14px}.album-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;background:#172238;border:1px solid #394863;border-radius:10px;font-size:12px;color:#eef2ff}.album-item span{overflow-wrap:anywhere}.album-item button{background:#2a354b;border:1px solid #64718a;color:white;border-radius:8px;padding:7px 10px}
 body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#080d18a8,#080d18c9)}
 main{max-width:620px;margin:auto;padding:42px 0 28px}.brand{letter-spacing:.34em;font-size:13px;color:#d0d8ff;text-align:center}.mark{width:54px;height:54px;border:1px solid #8493c0;border-radius:17px;display:grid;place-items:center;margin:0 auto 18px;background:#111a2ddd}.mark svg{width:29px}.sub{text-align:center;color:#d0d8e8;font-size:14px;margin:9px 0 30px}
 .search{display:flex;gap:8px;background:#121a2aeF;border:1px solid #64718e;border-radius:17px;padding:7px;box-shadow:0 12px 38px #0005}.search input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;font-size:16px;padding:11px}.search button,.primary{border:0;border-radius:12px;background:#dce2ff;color:#101629;font-weight:700;padding:0 17px;font-size:14px}
@@ -26,7 +26,7 @@ footer{text-align:center;color:#c1cbe0;font-size:11px;margin-top:28px;line-heigh
 @media(min-width:560px){main{padding-top:60px}.tiles{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
-<body>
+<body>\n<video id="wallpaperVideo" muted playsinline loop></video>
 <main>
   <div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 9.5v13L16 29 5 22.5v-13L16 3Z" stroke="#B9C5FF" stroke-width="1.5"/><path d="M10 20 16 8l6 12M12.5 16h7" stroke="#E6EAFF" stroke-width="1.7" stroke-linecap="round"/></svg></div>
   <div class="brand">S P E C T E R</div>
@@ -42,14 +42,24 @@ footer{text-align:center;color:#c1cbe0;font-size:11px;margin-top:28px;line-heigh
     <a class="tile" href="https://www.youtube.com/"><span>▶</span><small>YouTube</small></a>
     <a class="tile" href="https://www.wikipedia.org/"><span>W</span><small>Wikipedia</small></a>
   </div>
-  <section class="panel">
-    <strong>Make SPECTER yours</strong>
-    <p>Choose a photo from your iPhone and use it as your background. It stays saved on this device until you remove it.</p>
+  <section class="panel" id="wallpaperPanel">
+    <strong>Your wallpaper album</strong>
+    <p>Add photos and short videos from your iPhone. SPECTER keeps them on this device and rotates them automatically.</p>
     <div class="actions">
-      <button id="chooseWallpaper" type="button">Change background</button>
-      <button id="removeWallpaper" type="button">Reset background</button>
+      <button id="addMedia" type="button">Add photos / videos</button>
+      <button id="pauseRotation" type="button">Pause rotation</button>
     </div>
-    <input id="wallpaperFile" type="file" accept="image/*" hidden>
+    <input id="mediaFiles" type="file" accept="image/*,video/*" multiple hidden>
+    <div class="settings-row">
+      <label for="interval">Change every</label>
+      <select id="interval"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select>
+    </div>
+    <div class="settings-row">
+      <label for="order">Display order</label>
+      <select id="order"><option value="sequential">In order</option><option value="random">Random</option></select>
+    </div>
+    <div id="albumList" class="album-list" aria-live="polite"></div>
+    <div class="actions"><button id="clearAlbum" type="button">Remove all album items</button></div>
   </section>
   <section class="panel">
     <strong>Private by design, with clear limits.</strong>
@@ -60,16 +70,30 @@ footer{text-align:center;color:#c1cbe0;font-size:11px;margin-top:28px;line-heigh
 </main>
 <script>
 const form=document.getElementById('searchForm'),input=document.getElementById('query');
-form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;let url;if(/^(https?:\/\/)/i.test(q))url=q;else if(/^[\w-]+(\.[\w-]+)+([/:?#].*)?$/i.test(q))url='https://'+q;else url='https://duckduckgo.com/?q='+encodeURIComponent(q);window.location.assign(url);});
-const dbOpen=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('specter-settings',1);req.onupgradeneeded=()=>req.result.createObjectStore('wallpaper');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
-async function saveWallpaper(blob){const db=await dbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction('wallpaper','readwrite');tx.objectStore('wallpaper').put(blob,'background');tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
-async function loadWallpaper(){try{const db=await dbOpen();const blob=await new Promise((resolve,reject)=>{const req=db.transaction('wallpaper').objectStore('wallpaper').get('background');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();if(blob){window._specterWallpaperUrl=URL.createObjectURL(blob);document.body.style.setProperty('--wallpaper','url("'+window._specterWallpaperUrl+'")');}}catch(e){}}
-document.getElementById('chooseWallpaper').addEventListener('click',()=>document.getElementById('wallpaperFile').click());
-document.getElementById('wallpaperFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image.');return;}try{await saveWallpaper(file);if(window._specterWallpaperUrl)URL.revokeObjectURL(window._specterWallpaperUrl);window._specterWallpaperUrl=URL.createObjectURL(file);document.body.style.setProperty('--wallpaper','url("'+window._specterWallpaperUrl+'")');}catch(err){alert('Could not save this image. Please try a smaller photo.');}e.target.value='';});
-document.getElementById('removeWallpaper').addEventListener('click',async()=>{try{const db=await dbOpen();await new Promise((resolve,reject)=>{const tx=db.transaction('wallpaper','readwrite');tx.objectStore('wallpaper').delete('background');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();if(window._specterWallpaperUrl)URL.revokeObjectURL(window._specterWallpaperUrl);window._specterWallpaperUrl=null;document.body.style.removeProperty('--wallpaper');}catch(e){alert('Could not reset the background.');}});
-loadWallpaper();
+form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;let url;if(/^(https?:\\/\\/)/i.test(q))url=q;else if(/^[\\w-]+(\\.[\\w-]+)+([/:?#].*)?$/i.test(q))url='https://'+q;else url='https://duckduckgo.com/?q='+encodeURIComponent(q);window.location.assign(url);});
+const DB_NAME='specter-settings',STORE='wallpaper';
+const dbOpen=()=>new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE);};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+async function dbGet(key){const db=await dbOpen();const value=await new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();return value;}
+async function dbPut(key,value){const db=await dbOpen();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
+async function dbDelete(key){const db=await dbOpen();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
+let album=[],currentIndex=0,timer=null,paused=false,urls=new Map();
+const video=document.getElementById('wallpaperVideo'),albumList=document.getElementById('albumList');
+function clearCurrent(){video.pause();video.removeAttribute('src');video.load();video.style.display='none';document.body.style.removeProperty('--wallpaper');}
+async function showItem(index){if(!album.length){clearCurrent();return;}currentIndex=(index+album.length)%album.length;const item=album[currentIndex];let url=urls.get(item.id);if(!url){const blob=await dbGet('item:'+item.id);if(!blob)return;url=URL.createObjectURL(blob);urls.set(item.id,url);}clearCurrent();if(item.type.startsWith('video/')){video.src=url;video.style.display='block';video.play().catch(()=>{});}else{document.body.style.setProperty('--wallpaper','url("'+url+'")');}}
+function schedule(){if(timer)clearInterval(timer);timer=null;if(!paused&&album.length>1){timer=setInterval(()=>{const mode=document.getElementById('order').value;if(mode==='random'&&album.length>1){let next=currentIndex;while(next===currentIndex)next=Math.floor(Math.random()*album.length);showItem(next);}else showItem(currentIndex+1);},Number(document.getElementById('interval').value)*1000);}}
+function renderAlbum(){albumList.replaceChildren();if(!album.length){const empty=document.createElement('p');empty.textContent='Your album is empty. Add photos or videos to get started.';albumList.append(empty);return;}album.forEach((item,index)=>{const row=document.createElement('div');row.className='album-item';const name=document.createElement('span');name.textContent=(item.type.startsWith('video/')?'▶ ':'▧ ')+item.name;const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.addEventListener('click',()=>removeItem(item.id));row.append(name,remove);albumList.append(row);});}
+async function loadSettings(){const settings=await dbGet('settings');if(settings){document.getElementById('interval').value=String(settings.interval||30);document.getElementById('order').value=settings.order||'sequential';}}
+async function saveSettings(){await dbPut('settings',{interval:Number(document.getElementById('interval').value),order:document.getElementById('order').value});schedule();}
+async function removeItem(id){album=album.filter(x=>x.id!==id);await dbDelete('item:'+id);await dbPut('playlist',album);if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id);}if(currentIndex>=album.length)currentIndex=0;renderAlbum();if(album.length)await showItem(currentIndex);else clearCurrent();schedule();}
+document.getElementById('addMedia').addEventListener('click',()=>document.getElementById('mediaFiles').click());
+document.getElementById('mediaFiles').addEventListener('change',async e=>{const files=Array.from(e.target.files||[]);for(const file of files){if(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))continue;const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);await dbPut('item:'+id,file);album.push({id,name:file.name,type:file.type});}await dbPut('playlist',album);renderAlbum();if(album.length===files.length)await showItem(0);schedule();e.target.value='';});
+document.getElementById('interval').addEventListener('change',saveSettings);
+document.getElementById('order').addEventListener('change',saveSettings);
+document.getElementById('pauseRotation').addEventListener('click',()=>{paused=!paused;document.getElementById('pauseRotation').textContent=paused?'Resume rotation':'Pause rotation';schedule();});
+document.getElementById('clearAlbum').addEventListener('click',async()=>{for(const item of [...album])await dbDelete('item:'+item.id);for(const url of urls.values())URL.revokeObjectURL(url);urls.clear();album=[];currentIndex=0;await dbPut('playlist',album);clearCurrent();renderAlbum();schedule();});
 document.getElementById('installHelp').addEventListener('click',()=>alert('In Safari: tap Share, then choose “Add to Home Screen”.'));
 document.getElementById('clear').addEventListener('click',()=>{input.value='';input.blur();});
+(async()=>{try{await loadSettings();album=await dbGet('playlist')||[];renderAlbum();if(album.length)await showItem(0);schedule();}catch(e){albumList.textContent='Could not load the wallpaper album on this device.';}})();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
 </body>
