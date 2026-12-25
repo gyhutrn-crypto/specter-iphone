@@ -48,6 +48,7 @@ footer{text-align:center;color:#c1cbe0;font-size:11px;margin-top:28px;line-heigh
     <div class="actions">
       <button id="addMedia" type="button">Add photos / videos</button>
       <button id="pauseRotation" type="button">Pause rotation</button>
+      <button id="stopVideoReturn" type="button">Stop video · Original background</button>
     </div>
     <input id="mediaFiles" type="file" accept="image/*,video/*" multiple hidden>
     <div class="settings-row">
@@ -90,6 +91,7 @@ document.getElementById('mediaFiles').addEventListener('change',async e=>{const 
 document.getElementById('interval').addEventListener('change',saveSettings);
 document.getElementById('order').addEventListener('change',saveSettings);
 document.getElementById('pauseRotation').addEventListener('click',()=>{paused=!paused;document.getElementById('pauseRotation').textContent=paused?'Resume rotation':'Pause rotation';schedule();});
+document.getElementById('stopVideoReturn').addEventListener('click',()=>{video.pause();video.removeAttribute('src');video.load();video.style.display='none';document.body.style.removeProperty('--wallpaper');paused=true;document.getElementById('pauseRotation').textContent='Resume rotation';schedule();});
 document.getElementById('clearAlbum').addEventListener('click',async()=>{for(const item of [...album])await dbDelete('item:'+item.id);for(const url of urls.values())URL.revokeObjectURL(url);urls.clear();album=[];currentIndex=0;await dbPut('playlist',album);clearCurrent();renderAlbum();schedule();});
 document.getElementById('installHelp').addEventListener('click',()=>alert('In Safari: tap Share, then choose “Add to Home Screen”.'));
 document.getElementById('clear').addEventListener('click',()=>{input.value='';input.blur();});
