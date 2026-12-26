@@ -1,0 +1,28 @@
+name: SPECTER PWA security checks
+
+on:
+  push:
+    branches: [main, security/hardening-review-2026-12]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-security-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Check PWA security invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq '<meta name="referrer" content="no-referrer">' index.html
+          grep -Fq "keys.filter(k=>k.startsWith('specter-iphone-')&&k!==CACHE)" sw.js
+          if grep -En '\.innerHTML[[:space:]]*=|\.outerHTML[[:space:]]*=|\beval[[:space:]]*\(|new Function[[:space:]]*\(' index.html; then
+            echo "Unsafe dynamic HTML or code execution pattern detected."
+            exit 1
+          fi
+          echo "PWA cache isolation, referrer policy, and DOM injection checks passed."
